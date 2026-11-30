@@ -1,6 +1,7 @@
 #!/bin/bash
-# E12t: as E12, but RLVTrainTest.py runs unchanged on Keras 3 / PyTorch (GPU) through a tensorflow stand-in
-# (alvin_published/tfshim) that only provides tf.constant; generation as E12 (TensorFlow env, his generator).
+# E12t: as E12, but RLVTrainTest.py runs unchanged on Keras 3 / PyTorch (GPU) through a tensorflow
+# stand-in (tfshim/tensorflow.py, alongside this script) that only provides tf.constant; generation
+# as E12 (TensorFlow env, the original generator scripts).
 # E12 (24-25 Nov 2026): Alvin's published Appendix A pipeline, run as is on the raw 15 March 2019 files
 # (byte-identical to his server copy): ConcatenatePMUdata.py (paths only changed) -> RepeatLastValueCreate.py
 # (min = max = 50 rows, NOA 9000/15000/24000; answers fed on stdin) -> RLVTrainTest.py on TensorFlow 2.15.1 /
@@ -14,7 +15,8 @@ C=$W/csv/2019-MAR-15
 LOG=$W/e12t.log
 # Attempt 1 ran out of GPU memory at the published batch size of 512 (10 GB card shared with the desktop);
 # the thesis runs used a CPU server, so training runs on the CPU (batch 512 unchanged).
-export KERAS_BACKEND=torch PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True PYTHONPATH=$W/tfshim
+export KERAS_BACKEND=torch PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PYTHONPATH="$(cd "$(dirname "$0")" && pwd)/tfshim"
 echo "$(date '+%F %T') E12t started (reps ${REPS:-1 2 3})" >> $LOG
 while [ ! -f $C/PMUID10.csv ] || pgrep -f "ConcatenatePMUdata.py" > /dev/null; do sleep 30; done
 echo "$(date '+%F %T') per-PMU CSVs ready" >> $LOG

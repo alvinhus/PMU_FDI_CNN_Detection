@@ -139,6 +139,7 @@ also just edit the one line at the top of the script instead.
 | `exp/e7_c5_pmu6.py` | E7 follow-up on configuration C5: false alarms vs. PMU 6's signal change. |
 | `exp/e10_compare.py` | **E10**: whether holding the "dead" (non-measuring) voltage channels constant removes the RLV false alarms. |
 | `exp/run_e12_alvin_code.sh`, `run_e12t_alvin_code_torch.sh` | **E12/E12t**: replays the originally published Appendix-A code (TensorFlow, then PyTorch) as close to unmodified as possible. |
+| `exp/tfshim/tensorflow.py` | Minimal `tensorflow` stand-in (only `tf.constant`) so the original TensorFlow training script runs unchanged on Keras 3 with the PyTorch backend for E12t; put on `PYTHONPATH` by `run_e12t_alvin_code_torch.sh`. |
 | `exp/voltage_offsets.py` | Measures the fixed voltage/angle offsets between the PMUs (Section III, data-quality correction). |
 | `exp/phase_check.py` | Checks whether each PMU's three "voltage" channels actually measure a phase voltage. |
 | `exp/latency_scan.py` | Reporting-latency drift over the archive (used for the clock-drift discussion). |
