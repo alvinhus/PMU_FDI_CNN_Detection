@@ -98,6 +98,7 @@ your machine unless you choose them):
 | `EPFL_E1_BIG`, `EPFL_E1_SCORES`, `EPFL_E1_MODELS`, `EPFL_E1_RANDHOURS_BIG`, `EPFL_E3E7E8`, `EPFL_E6_BIG`, `EPFL_E7_C5_SCORES` | per-experiment model/score subfolders, normally under `$EPFL_EXPERIMENTS` | `$EPFL_EXPERIMENTS/E1` |
 | `EPFL_ALVIN_CSV` | the 15 March 2019 per-PMU CSVs in the author's original format, input to E12/E12/E13 comparisons | `/data/EPFL-PMU/alvin_published/csv/2019-MAR-15` |
 | `EPFL_ALVIN_CSV_BASE` | working directory for the E12/E12t replay runs | `/data/EPFL-PMU/alvin_published` |
+| `EPFL_RAW_HOURLY_DIR` | raw, per-hour EPFL text files for 15 March 2019, input to `ConcatenatePMUdata.py` | `/data/EPFL-raw/2019/Mar/15` |
 
 Each variable has a documented fallback in its script if unset, so you can
 also just edit the one line at the top of the script instead.
@@ -138,7 +139,9 @@ also just edit the one line at the top of the script instead.
 | `exp/run_perpmu.py` | **E6**: per-PMU models and transfer across network configurations. |
 | `exp/e7_c5_pmu6.py` | E7 follow-up on configuration C5: false alarms vs. PMU 6's signal change. |
 | `exp/e10_compare.py` | **E10**: whether holding the "dead" (non-measuring) voltage channels constant removes the RLV false alarms. |
-| `exp/run_e12_alvin_code.sh`, `run_e12t_alvin_code_torch.sh` | **E12/E12t**: replays the originally published Appendix-A code (TensorFlow, then PyTorch) as close to unmodified as possible. |
+| `exp/ConcatenatePMUdata.py` | Prerequisite for E12/E12t: converts the raw, per-hour EPFL text files for 15 March 2019 into one per-PMU CSV (`2019-MAR-15/PMUID*.csv`), the input format the original Appendix A scripts expect. Fully interactive (prompts for every path) — set `EPFL_RAW_HOURLY_DIR` or let it prompt. |
+| `exp/scripts/RepeatLastValueCreate.py`, `RLVTrainTest.py` | The original, unmodified Appendix A attack-generation and training scripts (interactive; see `chap:code` in the thesis) that `run_e12_alvin_code.sh` / `run_e12t_alvin_code_torch.sh` replay as closely as possible to how they were originally run. |
+| `exp/run_e12_alvin_code.sh`, `run_e12t_alvin_code_torch.sh` | **E12/E12t**: replays the originally published Appendix-A code (TensorFlow, then PyTorch) as close to unmodified as possible. Run `ConcatenatePMUdata.py` first to produce the per-PMU CSVs these scripts consume. |
 | `exp/tfshim/tensorflow.py` | Minimal `tensorflow` stand-in (only `tf.constant`) so the original TensorFlow training script runs unchanged on Keras 3 with the PyTorch backend for E12t; put on `PYTHONPATH` by `run_e12t_alvin_code_torch.sh`. |
 | `exp/voltage_offsets.py` | Measures the fixed voltage/angle offsets between the PMUs (Section III, data-quality correction). |
 | `exp/phase_check.py` | Checks whether each PMU's three "voltage" channels actually measure a phase voltage. |
