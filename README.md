@@ -1,5 +1,7 @@
 # PMU Data-Integrity Attack Detection — Multi-Year EPFL Generalization Study
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24685250.svg)](https://doi.org/10.5281/zenodo.24685250)
+
 Code, seeds, day lists and small derived results for:
 
 > A. Huseinović and S. Uludag, "How Well Do Frame-Based Deep Detectors of PMU
