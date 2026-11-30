@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite both this repository and the paper below."
+title: "PMU Data-Integrity Attack Detection: Multi-Year EPFL Generalization Study (code)"
+type: software
+authors:
+  - family-names: "Huseinović"
+    given-names: "Alvin"
+    orcid: "https://orcid.org/0000-0003-3462-4180"
+    affiliation: "Faculty of Electrical Engineering, University of Sarajevo"
+  - family-names: "Uludag"
+    given-names: "Suleyman"
+    affiliation: "Department of Computer Science, University of Michigan-Flint"
+repository-code: "https://github.com/alvinhus/PMU_FDI_CNN_Detection"
+license: MIT
+preferred-citation:
+  type: article
+  title: "How Well Do Frame-Based Deep Detectors of PMU Data-Integrity Attacks Generalize? A Multi-Year Study on Real Distribution-Grid Synchrophasor Data"
+  authors:
+    - family-names: "Huseinović"
+      given-names: "Alvin"
+    - family-names: "Uludag"
+      given-names: "Suleyman"
+  journal: "IEEE Access"
+  year: 2026
+  notes: "Submitted; update volume/pages/DOI once published."
