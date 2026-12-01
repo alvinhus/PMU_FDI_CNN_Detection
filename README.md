@@ -1,6 +1,6 @@
 # PMU Data-Integrity Attack Detection — Multi-Year EPFL Generalization Study
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24685250.svg)](https://doi.org/10.5281/zenodo.24685250)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24693404.svg)](https://doi.org/10.5281/zenodo.24693404)
 
 Code, seeds, day lists and small derived results for:
 
