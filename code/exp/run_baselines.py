@@ -111,6 +111,8 @@ def main():
     ap.add_argument("--attacks", default="rlv,ma")
     ap.add_argument("--noa", default="9000,15000,24000")
     ap.add_argument("--methods", default="svm_f,hgb,rules")
+    ap.add_argument("--features", default=",".join(ed.FEATURES),
+                    help="channels per PMU; leave out latency for the 8-channel (latency-excluded) runs")
     ap.add_argument("--res", default=os.path.join(HERE, "..", "..", "results", "E2_baselines"))
     a = ap.parse_args()
     from sklearn.ensemble import HistGradientBoostingClassifier
@@ -122,9 +124,10 @@ def main():
     methods = a.methods.split(",")
     os.makedirs(a.res, exist_ok=True)
     out_csv = os.path.join(os.path.abspath(a.res), "baseline_runs.csv")
-    X, present, infos = ed.load_day(a.date, pids)
+    features = a.features.split(",")
+    X, present, infos = ed.load_day(a.date, pids, features)
     P, F = X.shape[1], X.shape[2]
-    meas = [i for i, f in enumerate(ed.FEATURES) if f != "latency"]
+    meas = [i for i, f in enumerate(features) if f != "latency"]
     base = X.reshape(ed.ROWS_PER_DAY, P * F)
     tc = slice(k * F, (k + 1) * F)
     cur = np.arange(24)
@@ -191,7 +194,7 @@ def main():
                     del std_f, feats
                 del day, fr_raw
                 for r in rows:
-                    r.update(date=a.date, seed=seed, attack=kind, noa=noa, target=a.target,
+                    r.update(date=a.date, seed=seed, attack=kind, noa=noa, target=a.target, n_features=len(features),
                              train_hours=" ".join(map(str, sorted(want[:6].tolist()))), prevalence=float(yte.mean()))
                 new = not os.path.exists(out_csv)
                 with open(out_csv, "a", newline="") as fh:

@@ -1,6 +1,6 @@
 # PMU Data-Integrity Attack Detection — Multi-Year EPFL Generalization Study
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24693404.svg)](https://doi.org/10.5281/zenodo.24693404)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24685249.svg)](https://doi.org/10.5281/zenodo.24685249)
 
 Code, seeds, day lists and small derived results for:
 
@@ -95,7 +95,7 @@ your machine unless you choose them):
 | `EPFL_META` | pass-1/pass-2 metadata (`$EPFL_ROOT/meta`) | `/data/EPFL-PMU/meta` |
 | `EPFL_FREQ_EVENTS` | the pass-2 frequency-events Parquet file | `$EPFL_META/pass2/freq_events.parquet` |
 | `EPFL_EXPERIMENTS` | base directory for models/scores of most experiments | `/data/EPFL-PMU/experiments` |
-| `EPFL_E1_BIG`, `EPFL_E1_SCORES`, `EPFL_E1_MODELS`, `EPFL_E1_RANDHOURS_BIG`, `EPFL_E3E7E8`, `EPFL_E6_BIG`, `EPFL_E7_C5_SCORES` | per-experiment model/score subfolders, normally under `$EPFL_EXPERIMENTS` | `$EPFL_EXPERIMENTS/E1` |
+| `EPFL_E1_BIG`, `EPFL_E1_SCORES`, `EPFL_E1_MODELS`, `EPFL_E1_RANDHOURS_BIG`, `EPFL_E3E7E8`, `EPFL_E3E7_BASELINES_BIG`, `EPFL_E6_BIG`, `EPFL_E7_C5_SCORES` | per-experiment model/score subfolders, normally under `$EPFL_EXPERIMENTS` | `$EPFL_EXPERIMENTS/E1` |
 | `EPFL_ALVIN_CSV` | the 15 March 2019 per-PMU CSVs in the author's original format, input to E12/E12/E13 comparisons | `/data/EPFL-PMU/alvin_published/csv/2019-MAR-15` |
 | `EPFL_ALVIN_CSV_BASE` | working directory for the E12/E12t replay runs | `/data/EPFL-PMU/alvin_published` |
 | `EPFL_RAW_HOURLY_DIR` | raw, per-hour EPFL text files for 15 March 2019, input to `ConcatenatePMUdata.py` | `/data/EPFL-raw/2019/Mar/15` |
@@ -129,12 +129,14 @@ also just edit the one line at the top of the script instead.
 | `exp/epfl_data.py` | Core data loader: aligns a day's PMU streams on the 20 ms grid; also rebuilds a day the way the original CSV pipeline did, for comparison. |
 | `exp/attacks.py` | Seeded RLV, Mirroring and replay attack generators. |
 | `exp/day_lists.py` | Builds the fixed day lists used by every experiment. |
-| `exp/run_e1.py` / `run_e1.sh` | **E1**: reproduces the earlier single-day (15 March 2019) results with 10 seeds. |
+| `exp/run_e1.py` / `run_e1.sh` | **E1**: reproduces the earlier single-day (15 March 2019) results with 10 seeds. Also runs **E14** with `--val hour` (validation = the last training hour instead of a random 20 % of frames). |
 | `exp/run_e1_randhours.sh` | **E1b**: as E1, but with 6 random training hours instead of hours 0–6. |
 | `exp/e13_compare.py` | **E11–E13**: isolates what produced the originally reported RLV true-negative rates (construction of the original CSVs, choice among untracked networks). |
 | `exp/table42_provenance.py`, `exp/icat_balkancom_provenance.py` | Provenance analysis of the earlier thesis/ICAT/BalkanCom results against the authors' own run logs and notebooks. |
-| `exp/run_baselines.py` / `run_baselines_e2.sh` | **E2**: gradient-boosted-tree and rule-based baselines across the attack-density grid. |
+| `exp/run_baselines.py` / `run_baselines_e2.sh` | **E2**: gradient-boosted-tree and rule-based baselines across the attack-density grid. `--features` selects the input channels (E9: drop latency). |
 | `exp/run_crossday.py` | **E3/E7/E8**: cross-day decay, false alarms on attack-free days, and unseen-replay detection. |
+| `exp/run_crossday_baselines.py` | **E3/E7 extended**: the gradient-boosted trees and rule-based baselines of `run_baselines.py`, trained and tested across the same cross-day protocol as `run_crossday.py`, so the baselines' decay (or lack of it) is compared on equal footing with the CNNs. |
+| `exp/summarize_review_runs.py` | Produces every number added in response to the pre-submission review (E9 extended, E14, E3/E7 baselines) from the raw run outputs; writes `results/review_2026-11-30/`. |
 | `exp/e3_operating_range.py` | E3 follow-up: false-alarm rate vs. how far a test day's operating point is from training. |
 | `exp/run_perpmu.py` | **E6**: per-PMU models and transfer across network configurations. |
 | `exp/e7_c5_pmu6.py` | E7 follow-up on configuration C5: false alarms vs. PMU 6's signal change. |
@@ -157,15 +159,17 @@ also just edit the one line at the top of the script instead.
 | E1b | Do the training hours explain the differences from E1? | `run_e1_randhours.sh` | `results/E1_randhours/` |
 | E1c | Does the construction of the earlier CSV files explain them? | `e13_compare.py` | `results/E1c/` |
 | E2 | How does the CNN compare with baselines across densities? | `run_baselines.py`, `run_baselines_e2.sh` | `results/E2/`, `results/E2_baselines/` |
-| E3 | How fast does performance decay over days? | `run_crossday.py`, `e3_operating_range.py` | `results/E3E7E8/` |
-| E7 | How many false alarms on real, attack-free days, and why? | `run_crossday.py`, `e7_c5_pmu6.py` | `results/E3E7E8/`, `results/E7_B4/`, `results/E7_B4_transients/`, `results/E7_B5_transients/`, `results/E7_C5/` |
+| E3 | How fast does performance decay over days? | `run_crossday.py`, `run_crossday_baselines.py`, `e3_operating_range.py` | `results/E3E7E8/`, `results/E3E7_baselines/` |
+| E7 | How many false alarms on real, attack-free days, and why? | `run_crossday.py`, `run_crossday_baselines.py`, `e7_c5_pmu6.py` | `results/E3E7E8/`, `results/E3E7_baselines/`, `results/E7_B4/`, `results/E7_B4_transients/`, `results/E7_B5_transients/`, `results/E7_C5/` |
+| E9 | Does dropping the latency channel change the comparison with the baselines? | `run_e1.py --features`, `run_baselines.py --features` | `results/E9_nolat_input_E2/`, `results/E2_baselines_nolat/` |
 | E10 | Do the dead voltage channels cause the RLV false alarms? | `e10_compare.py` | `results/E10_deadch/` |
 | E13 | What produced the earlier RLV true negative rates? | `e13_compare.py`, `table42_provenance.py`, `icat_balkancom_provenance.py` | `results/E11_procedures/`, `results/E12_alvin_code/`, `results/E12t_alvin_code_torch/` |
+| E14 | Does validating on one whole training hour instead of a random 20 % of frames change the result (leakage check)? | `run_e1.py --val hour` | `results/E1b_valhour/` |
 
-Experiments E4, E5, E6, E8, E9 and the voltage/phase data-quality checks
-extend this analysis in the dissertation (Chapter 5) beyond what the paper
-itself reports; their results are in the correspondingly named `results/`
-folders, produced by `run_crossday.py` (E4), `run_perpmu.py` (E6) and
+Experiments E4, E5, E6, E8 and the voltage/phase data-quality checks extend
+this analysis in the dissertation (Chapter 5) beyond what the paper itself
+reports; their results are in the correspondingly named `results/` folders,
+produced by `run_crossday.py` (E4), `run_perpmu.py` (E6) and
 `voltage_offsets.py` / `phase_check.py` (data quality).
 
 ## Licence

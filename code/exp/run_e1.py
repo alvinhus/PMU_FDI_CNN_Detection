@@ -147,6 +147,9 @@ def main():
                          "(E10: PMU 1's phase-B and phase-C channels, which do not measure a phase voltage in 2019); "
                          "several PMUs separated by ';'")
     ap.add_argument("--label", default="", help="free-text tag stored in every result row")
+    ap.add_argument("--val", choices=["frames", "hour"], default="frames",
+                    help="frames: a seeded random 20 %% of the training frames (default, as in the thesis code); "
+                         "hour: the last of the six training hours (a contiguous block, 1/6 of the frames)")
     ap.add_argument("--prep", choices=["grid", "alvin", "alvincsv"], default="grid",
                     help="grid: rows aligned by time stamp (default); alvin: our emulation of the thesis CSV "
                          "construction (E1c); alvincsv (E13): the per-PMU CSVs written by Alvin's own "
@@ -221,7 +224,7 @@ def main():
                 label=a.label, seeds=seeds, code_sha=code_sha,
                 python=platform.python_version(), torch=torch.__version__, keras=keras.__version__,
                 gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu", data=infos,
-                frames_with_filled_rows=int((~present1).reshape(-1, ed.FPS).any(axis=1).sum()), hours=a.hours, norm=a.norm, batch=512, grad_accum_start=a.accum, started=datetime.datetime.now().isoformat())
+                frames_with_filled_rows=int((~present1).reshape(-1, ed.FPS).any(axis=1).sum()), hours=a.hours, norm=a.norm, val=a.val, batch=512, grad_accum_start=a.accum, started=datetime.datetime.now().isoformat())
     with open(os.path.join(res, f"meta_{datetime.datetime.now():%Y%m%d_%H%M%S}.json"), "w") as fh:
         json.dump(meta, fh, indent=1, default=str)
     runs_csv = os.path.join(res, "runs.csv")
@@ -287,7 +290,10 @@ def main():
                 nfr = ytr.size
                 ids = attacks.seed_for(seed, kind, noa, "val").permutation(nfr)
                 is_val = np.zeros(nfr, bool)
-                is_val[ids[: int(round(nfr * 0.2))]] = True
+                if a.val == "hour":  # validation = the whole last training hour (no frame shares an hour
+                    is_val[(TRAIN_H - 1) * (HOUR // ed.FPS):] = True  # with a training frame)
+                else:
+                    is_val[ids[: int(round(nfr * 0.2))]] = True
                 rows_sub = np.repeat(~is_val, ed.FPS)
                 if a.norm == "day":
                     mu, sd = day_mu, day_sd
@@ -365,7 +371,7 @@ def main():
                     gc.collect()
                     met = metrics(yte, sc)
                     np.save(os.path.join(big, "scores", f"{tag}_te{noa_te}.npy"), sc.astype(np.float16))
-                    rows.append(dict(attack=kind, seed=seed, hours=a.hours, label=a.label + (f" norm={a.norm}" if a.norm != "train" else ""), date=a.date,
+                    rows.append(dict(attack=kind, seed=seed, hours=a.hours, label=a.label + (f" norm={a.norm}" if a.norm != "train" else "") + (" val=hour" if a.val == "hour" else ""), date=a.date,
                                      target=a.target, n_features=len(features), attack_cols=a.attack_cols or "all",
                                      train_hours=" ".join(map(str, sorted(cur[:TRAIN_H].tolist()))), noa_train=noa, noa_test=noa_te, matched=noa == noa_te,
                                      n_test=int(n_te), pos_test=int(yte.sum()), prevalence=float(yte.mean()),
